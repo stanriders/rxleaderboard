@@ -1,17 +1,17 @@
 import Image from "next/image";
-import { Spacer } from "@nextui-org/spacer";
-import { Link } from "@nextui-org/link";
 import { headers } from "next/headers";
 
 import { RecentScoreTable } from "./recent-scores";
 
 import { RecentScoresResponse } from "@/api/types";
 import { ApiBase } from "@/api/address";
+import { Link } from "@/components/link";
+import { Spacer } from "@/components/spacer";
 
 export default async function Home() {
   const request = await fetch(`${ApiBase}/scores/recent`, {
     cache: "no-store",
-    headers: Object.fromEntries(headers()),
+    headers: Object.fromEntries(await headers()),
   }).catch((error) => console.log(`Recent scores fetch failed, ${error}`));
 
   let response: RecentScoresResponse | null | undefined;
@@ -23,6 +23,7 @@ export default async function Home() {
   return (
     <section className="flex flex-col items-center justify-center gap-1 py-6 md:py-8 px-4 text-xl">
       <Image
+        preload
         alt="Relaxation vault"
         height={250}
         src="/rv-yellowlight.svg"

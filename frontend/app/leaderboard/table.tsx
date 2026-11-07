@@ -1,23 +1,13 @@
 "use client";
-import {
-  Table,
-  TableHeader,
-  TableColumn,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "@nextui-org/table";
-import { Pagination } from "@nextui-org/pagination";
-import { Skeleton } from "@nextui-org/skeleton";
-import { Input } from "@nextui-org/input";
-import { Spacer } from "@nextui-org/spacer";
+import { Input, ListBox, Select, Skeleton, Table } from "@heroui/react";
 import { FC, useEffect, useState } from "react";
-import { Select, SelectItem } from "@nextui-org/select";
 import useSWR from "swr";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 
 import { Flag } from "@/components/flag";
 import { ApiBaseClientside } from "@/api/address";
+import { Pagination } from "@/components/pagination";
+import { Spacer } from "@/components/spacer";
 import { User } from "@/components/user";
 import { UserModel } from "@/api/types";
 
@@ -33,7 +23,9 @@ export const LeaderboardTable: FC<Props> = (props) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
+  const [page, setPage] = useState(
+    Math.max(1, Number(searchParams.get("page")) || 1),
+  );
   const [totalPages, setTotalPages] = useState(1);
   const [search, setSearch] = useState(searchParams.get("search") ?? "");
   const [country, setCountry] = useState(searchParams.get("country") ?? "");
@@ -66,16 +58,8 @@ export const LeaderboardTable: FC<Props> = (props) => {
     router.push(pathname + "?" + params.toString());
   }, [page, search, country]);
 
-  useEffect(() => {
-    if (page < 1) setPage(1);
-  }, [page]);
-
-  const handleCountrySelectionChange = (e: any) => {
-    if (e.target.value == "—") {
-      setCountry("");
-    } else {
-      setCountry(e.target.value);
-    }
+  const handleCountrySelectionChange = (key: unknown) => {
+    setCountry(key == null || key == "—" ? "" : String(key));
     setPage(1);
   };
 
@@ -90,28 +74,20 @@ export const LeaderboardTable: FC<Props> = (props) => {
   const { data, error } = useSWR(address, fetcher);
 
   const placeholderRows = Array.from(Array(25), (_, i) => (
-    <TableRow key={i}>
-      <TableCell>
-        <Skeleton className="rounded-md">
-          <div className="h-6" />
-        </Skeleton>
-      </TableCell>
-      <TableCell>
-        <Skeleton className="rounded-md">
-          <div className="h-6" />
-        </Skeleton>
-      </TableCell>
-      <TableCell>
-        <Skeleton className="rounded-md">
-          <div className="h-6" />
-        </Skeleton>
-      </TableCell>
-      <TableCell>
-        <Skeleton className="rounded-md">
-          <div className="h-6" />
-        </Skeleton>
-      </TableCell>
-    </TableRow>
+    <Table.Row key={i} id={`placeholder-${i}`}>
+      <Table.Cell>
+        <Skeleton className="h-6 rounded-md" />
+      </Table.Cell>
+      <Table.Cell>
+        <Skeleton className="h-6 rounded-md" />
+      </Table.Cell>
+      <Table.Cell>
+        <Skeleton className="h-6 rounded-md" />
+      </Table.Cell>
+      <Table.Cell>
+        <Skeleton className="h-6 rounded-md" />
+      </Table.Cell>
+    </Table.Row>
   ));
 
   if (error) return <div>Failed to load</div>;
@@ -130,100 +106,96 @@ export const LeaderboardTable: FC<Props> = (props) => {
       <div className="w-full flex gap-2">
         <div className="w-full flex justify-start">
           <Select
-            className="md:ml-4 max-w-52"
+            aria-label="Country"
+            className="md:ml-4 w-full max-w-52"
             isDisabled={!data}
-            label="Country"
             placeholder="Select a country"
-            selectedKeys={[country]}
-            selectionMode="single"
-            size="sm"
+            value={country || null}
             onChange={handleCountrySelectionChange}
           >
-            {countries.map((country) => (
-              <SelectItem key={country} textValue={country}>
-                <div className="flex flex-row">
-                  {country != "—" ? (
-                    <>
-                      <Flag country={country} width={18} />
-                      <Spacer x={1} />
-                    </>
-                  ) : (
-                    <></>
-                  )}
-                  {country}
-                </div>
-              </SelectItem>
-            ))}
+            <Select.Trigger className="h-12 w-full flex-col items-start justify-center gap-0 py-1 rounded-lg text-start">
+              <span aria-hidden="true" className="text-xs text-default-600">
+                Country
+              </span>
+              <Select.Value className="text-sm" />
+              <Select.Indicator className="absolute end-3 top-1/2 -translate-y-1/2" />
+            </Select.Trigger>
+            <Select.Popover>
+              <ListBox>
+                {countries.map((country) => (
+                  <ListBox.Item key={country} id={country} textValue={country}>
+                    <div className="flex flex-row items-center">
+                      {country != "—" ? (
+                        <>
+                          <Flag country={country} width={18} />
+                          <Spacer x={1} y={0} />
+                        </>
+                      ) : (
+                        <></>
+                      )}
+                      {country}
+                    </div>
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
+                ))}
+              </ListBox>
+            </Select.Popover>
           </Select>
         </div>
         <Input
-          classNames={{
-            base: "md:mr-4 max-w-52 justify-end",
-            mainWrapper: "h-full",
-            input: "text-small",
-            inputWrapper:
-              "h-full font-normal text-default-500 bg-default-400/20 dark:bg-default-500/20",
-          }}
+          aria-label="Search player"
+          className="md:mr-4 w-full max-w-52 px-2 rounded-lg text-sm font-normal text-default-500 bg-default-400/20 dark:bg-default-500/20"
           placeholder="Search player..."
-          size="sm"
           type="search"
           value={search}
-          onValueChange={setSearch}
+          onChange={(e) => setSearch(e.target.value)}
         />
       </div>
       <Spacer y={2} />
-      <Table
-        isCompact
-        isStriped
-        bottomContent={
-          <div className="flex w-full justify-center">
-            <Pagination
-              isCompact
-              showControls
-              showShadow
-              color="primary"
-              isDisabled={!data}
-              page={page}
-              total={totalPages}
-              onChange={setPage}
-            />
-          </div>
-        }
-        fullWidth={true}
-      >
-        <TableHeader>
-          <TableColumn align="start" width={55}>
-            {""}
-          </TableColumn>
-          <TableColumn>Username</TableColumn>
-          <TableColumn align="center">Accuracy</TableColumn>
-          <TableColumn align="center">PP</TableColumn>
-        </TableHeader>
-        <TableBody>
-          {data
-            ? players.map((row: UserModel, index: number) => (
-                <TableRow key={row.id}>
-                  <TableCell className="text-default-500">
-                    #{offset + index + 1}
-                  </TableCell>
-                  <TableCell>
-                    <User user={row} />
-                  </TableCell>
-                  <TableCell>
-                    <p className="text-default-500">
-                      {row.totalAccuracy === null
-                        ? "-"
-                        : row.totalAccuracy?.toFixed(2)}
-                      %
-                    </p>
-                  </TableCell>
-                  <TableCell className="text-primary-400 font-semibold">
-                    {row.totalPp === null ? "-" : row.totalPp?.toFixed(0)}
-                  </TableCell>
-                </TableRow>
-              ))
-            : placeholderRows}
-        </TableBody>
+      <Table>
+        <Table.ScrollContainer>
+          <Table.Content aria-label="Leaderboard">
+            <Table.Header>
+              <Table.Column aria-label="Rank" className="w-[55px]" />
+              <Table.Column isRowHeader>Username</Table.Column>
+              <Table.Column className="text-center">Accuracy</Table.Column>
+              <Table.Column className="text-center">PP</Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {data
+                ? players.map((row: UserModel, index: number) => (
+                    <Table.Row key={row.id} id={row.id}>
+                      <Table.Cell className="text-default-500">
+                        #{offset + index + 1}
+                      </Table.Cell>
+                      <Table.Cell>
+                        <User user={row} />
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-500">
+                          {row.totalAccuracy === null
+                            ? "-"
+                            : row.totalAccuracy?.toFixed(2)}
+                          %
+                        </p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center text-primary-400 font-semibold">
+                        {row.totalPp === null ? "-" : row.totalPp?.toFixed(0)}
+                      </Table.Cell>
+                    </Table.Row>
+                  ))
+                : placeholderRows}
+            </Table.Body>
+          </Table.Content>
+        </Table.ScrollContainer>
+        <Table.Footer>
+          <Pagination
+            isDisabled={!data}
+            page={page}
+            total={totalPages}
+            onChange={setPage}
+          />
+        </Table.Footer>
       </Table>
     </>
   );

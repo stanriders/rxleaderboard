@@ -1,15 +1,15 @@
 import { headers } from "next/headers";
-import { Card, CardBody } from "@nextui-org/card";
-import { Spacer } from "@nextui-org/react";
+import { Card } from "@heroui/react";
 
 import { StatsResponse } from "@/api/types";
 import { ApiBase } from "@/api/address";
 import { PlaycountChart } from "@/components/playcount-chart";
+import { Spacer } from "@/components/spacer";
 
 export default async function Stats() {
   const request = await fetch(`${ApiBase}/stats`, {
     cache: "no-store",
-    headers: Object.fromEntries(headers()),
+    headers: Object.fromEntries(await headers()),
   }).catch((error) => console.log(`Recent scores fetch failed, ${error}`));
 
   let response: StatsResponse | null | undefined;
@@ -22,7 +22,7 @@ export default async function Stats() {
     <section className="flex flex-col items-center justify-center gap-1 py-6 md:py-8 px-4 text-xl">
       <div className="w-full lg:w-5/6">
         <Card>
-          <CardBody>
+          <Card.Content>
             <p className="text-sm text-default-500">
               {response?.usersTotal ?? 0} users
             </p>
@@ -50,7 +50,7 @@ export default async function Stats() {
                 playcountsPerMonth={response?.playcountPerMonth}
               />
             </div>
-          </CardBody>
+          </Card.Content>
         </Card>
       </div>
     </section>

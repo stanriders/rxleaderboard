@@ -1,9 +1,9 @@
 "use client";
-import { Spacer } from "@nextui-org/spacer";
-import { FC, useState } from "react";
-import { Switch } from "@nextui-org/switch";
+import { FC, Fragment, useState } from "react";
+import { Label, Switch } from "@heroui/react";
 
 import { Score } from "@/components/score";
+import { Spacer } from "@/components/spacer";
 import { ScoreModel } from "@/api/types";
 
 type Props = { scores: ScoreModel[] | null | undefined };
@@ -20,8 +20,13 @@ export const ScoresContainer: FC<Props> = (props) => {
     <>
       {shouldShowSwitch ? (
         <div className="flex justify-end pb-4">
-          <Switch isSelected={showAll} size="sm" onValueChange={setShowAll}>
-            Show all scores
+          <Switch isSelected={showAll} onChange={setShowAll}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              <Label className="font-normal">Show all scores</Label>
+            </Switch.Content>
           </Switch>
         </div>
       ) : (
@@ -34,15 +39,10 @@ export const ScoresContainer: FC<Props> = (props) => {
         })
         .map((row: ScoreModel, index) => {
           return (
-            <>
-              <Score
-                key={row.id}
-                rank={index + 1}
-                score={row}
-                showPlayer={false}
-              />
+            <Fragment key={row.id}>
+              <Score rank={index + 1} score={row} showPlayer={false} />
               <Spacer y={1} />
-            </>
+            </Fragment>
           );
         })}
     </>

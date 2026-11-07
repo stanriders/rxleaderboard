@@ -1,20 +1,12 @@
 "use client";
 import { FC, useState } from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableColumn,
-  TableHeader,
-  TableRow,
-} from "@nextui-org/table";
+import { Label, Switch, Table } from "@heroui/react";
 import { formatDistance } from "date-fns";
-import { Tooltip } from "@nextui-org/react";
-import { Switch } from "@nextui-org/switch";
 
 import { ScoreModel, UserModel } from "@/api/types";
 import { User } from "@/components/user";
 import { Mod } from "@/components/mod";
+import { Tooltip } from "@/components/tooltip";
 
 type Props = { scores: ScoreModel[] };
 
@@ -29,120 +21,124 @@ export const BeatmapPageTable: FC<Props> = (props) => {
     <>
       {shouldShowSwitch ? (
         <div className="flex justify-end pb-4">
-          <Switch isSelected={showAll} size="sm" onValueChange={setShowAll}>
-            Show all scores
+          <Switch isSelected={showAll} onChange={setShowAll}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              <Label className="font-normal">Show all scores</Label>
+            </Switch.Content>
           </Switch>
         </div>
       ) : (
         <></>
       )}
-      <Table isCompact isStriped fullWidth={true}>
-        <TableHeader>
-          <TableColumn align="start" width={45}>
-            {""}
-          </TableColumn>
-          <TableColumn align="center" width={45}>
-            {""}
-          </TableColumn>
-          <TableColumn align="center" width={75}>
-            Score
-          </TableColumn>
-          <TableColumn>Player</TableColumn>
-          <TableColumn align="center" width={75}>
-            Combo
-          </TableColumn>
-          <TableColumn align="center" width={65}>
-            300
-          </TableColumn>
-          <TableColumn align="center" width={65}>
-            100
-          </TableColumn>
-          <TableColumn align="center" width={65}>
-            50
-          </TableColumn>
-          <TableColumn align="center" width={65}>
-            Misses
-          </TableColumn>
-          <TableColumn align="end">Mods</TableColumn>
-          <TableColumn align="center" width={85}>
-            Accuracy
-          </TableColumn>
-          <TableColumn align="center" width={100}>
-            PP
-          </TableColumn>
-          <TableColumn align="center" width={140}>
-            Date
-          </TableColumn>
-        </TableHeader>
-        <TableBody>
-          {props.scores
-            .filter((row: ScoreModel) => {
-              return !(!showAll && !row.isBest);
-            })
-            .map((row: ScoreModel) => {
-            if (row.isBest) {
-              index++;
-            }
+      <Table>
+        <Table.ScrollContainer>
+          <Table.Content aria-label="Beatmap scores">
+            <Table.Header>
+              <Table.Column aria-label="Rank" className="w-[45px]" />
+              <Table.Column
+                aria-label="Grade"
+                className="w-[45px] text-center"
+              />
+              <Table.Column className="w-[75px] text-center">
+                Score
+              </Table.Column>
+              <Table.Column isRowHeader>Player</Table.Column>
+              <Table.Column className="w-[75px] text-center">
+                Combo
+              </Table.Column>
+              <Table.Column className="w-[65px] text-center">300</Table.Column>
+              <Table.Column className="w-[65px] text-center">100</Table.Column>
+              <Table.Column className="w-[65px] text-center">50</Table.Column>
+              <Table.Column className="w-[65px] text-center">
+                Misses
+              </Table.Column>
+              <Table.Column className="text-end">Mods</Table.Column>
+              <Table.Column className="w-[85px] text-center">
+                Accuracy
+              </Table.Column>
+              <Table.Column className="w-[100px] text-center">PP</Table.Column>
+              <Table.Column className="w-[140px] text-center">
+                Date
+              </Table.Column>
+            </Table.Header>
+            <Table.Body>
+              {props.scores
+                .filter((row: ScoreModel) => {
+                  return !(!showAll && !row.isBest);
+                })
+                .map((row: ScoreModel) => {
+                  if (row.isBest) {
+                    index++;
+                  }
 
-            return (
-              <TableRow
-                key={row.id}
-                className={
-                  row.isBest ? "opacity-100" : "opacity-30 hover:opacity-70"
-                }
-              >
-                <TableCell className="text-default-500 text-center">
-                  {row.isBest ? <>#{index}</> : <>-</>}
-                </TableCell>
-                <TableCell>{row.grade}</TableCell>
-                <TableCell>
-                  <p className="text-default-500">{row.totalScore}</p>
-                </TableCell>
-                <TableCell>
-                  <User user={row.user as UserModel} />
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-500">{row.combo}x</p>
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-400">{row.count300}</p>
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-400">{row.count100}</p>
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-400">{row.count50}</p>
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-400">{row.countMiss}</p>
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-500">
-                    {row.mods?.map((m) => <Mod key={m} mod={m} />)}
-                  </p>
-                </TableCell>
-                <TableCell>
-                  <p className="text-default-500">
-                    {(row.accuracy * 100)?.toFixed(2) ?? <>-</>}%
-                  </p>
-                </TableCell>
-                <TableCell className="text-primary-400 font-semibold">
-                  {row.pp === null ? "-" : row.pp?.toFixed(1)}
-                </TableCell>
-                <TableCell className="text-default-500 text-xs">
-                  <Tooltip
-                    showArrow
-                    content={new Date(row.date).toLocaleString()}
-                  >
-                    {formatDistance(new Date(row.date), new Date(), {
-                      addSuffix: true,
-                    })}
-                  </Tooltip>
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
+                  return (
+                    <Table.Row
+                      key={row.id}
+                      className={
+                        row.isBest
+                          ? "opacity-100"
+                          : "opacity-30 hover:opacity-70"
+                      }
+                      id={row.id}
+                    >
+                      <Table.Cell className="text-default-500 text-center">
+                        {row.isBest ? <>#{index}</> : <>-</>}
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        {row.grade}
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-500">{row.totalScore}</p>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <User user={row.user as UserModel} />
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-500">{row.combo}x</p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-400">{row.count300}</p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-400">{row.count100}</p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-400">{row.count50}</p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-400">{row.countMiss}</p>
+                      </Table.Cell>
+                      <Table.Cell className="text-end">
+                        <p className="text-default-500">
+                          {row.mods?.map((m) => (
+                            <Mod key={m} mod={m} />
+                          ))}
+                        </p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center">
+                        <p className="text-default-500">
+                          {(row.accuracy * 100)?.toFixed(2) ?? <>-</>}%
+                        </p>
+                      </Table.Cell>
+                      <Table.Cell className="text-center text-primary-400 font-semibold">
+                        {row.pp === null ? "-" : row.pp?.toFixed(1)}
+                      </Table.Cell>
+                      <Table.Cell className="text-center text-default-500 text-xs">
+                        <Tooltip content={new Date(row.date).toLocaleString()}>
+                          {formatDistance(new Date(row.date), new Date(), {
+                            addSuffix: true,
+                          })}
+                        </Tooltip>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+            </Table.Body>
+          </Table.Content>
+        </Table.ScrollContainer>
       </Table>
     </>
   );

@@ -1,3 +1,290 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/*
+ * HeroUI's `dark` variant also falls back to the OS color scheme, which would apply
+ * `dark:` utilities on the light theme for OS-dark users. The theme is always set
+ * explicitly by next-themes, so follow the class only.
+ */
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* Site palette: numeric scales, surface and radius used by the utility classes in the app */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+
+  --color-default-50: var(--default-50);
+  --color-default-100: var(--default-100);
+  --color-default-200: var(--default-200);
+  --color-default-300: var(--default-300);
+  --color-default-400: var(--default-400);
+  --color-default-500: var(--default-500);
+  --color-default-600: var(--default-600);
+  --color-default-700: var(--default-700);
+  --color-default-800: var(--default-800);
+  --color-default-900: var(--default-900);
+
+  --color-content1: var(--surface);
+
+  --radius-large: 14px;
+}
+
+:root,
+.light {
+  --primary: #dbb33f;
+  --primary-100: #69470c;
+  --primary-200: #7f5b14;
+  --primary-300: #9d761f;
+  --primary-400: #bc942e;
+  --primary-500: #dbb33f;
+  --primary-600: #e9cc6c;
+  --primary-700: #f4de8b;
+  --primary-800: #fbeeb3;
+  --primary-900: #fdf7d9;
+
+  --default-50: #fafafa;
+  --default-100: #f4f4f5;
+  --default-200: #e4e4e7;
+  --default-300: #d4d4d8;
+  --default-400: #a1a1aa;
+  --default-500: #71717a;
+  --default-600: #52525b;
+  --default-700: #3f3f46;
+  --default-800: #27272a;
+  --default-900: #18181b;
+
+  --background: #ffffff;
+  --foreground: #11181c;
+  --surface: #ffffff;
+  --overlay: #ffffff;
+  --separator: rgb(17 17 17 / 0.15);
+  --default: var(--default-300);
+  --default-foreground: #11181c;
+  --accent: var(--primary);
+  --accent-foreground: #000000;
+  --field-background: var(--default-100);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--default-500);
+  --field-shadow: 0 0 0 0 transparent;
+  --surface-shadow:
+    0 0 15px 0 rgb(0 0 0 / 0.03), 0 2px 30px 0 rgb(0 0 0 / 0.08), 0 0 1px 0 rgb(0 0 0 / 0.3);
+}
+
+.dark {
+  --primary: #dbb33f;
+  --primary-100: #fdf7d9;
+  --primary-200: #fbeeb3;
+  --primary-300: #f4de8b;
+  --primary-400: #e9cc6c;
+  --primary-500: #dbb33f;
+  --primary-600: #bc942e;
+  --primary-700: #9d761f;
+  --primary-800: #7f5b14;
+  --primary-900: #69470c;
+
+  --default-50: #18181b;
+  --default-100: #27272a;
+  --default-200: #3f3f46;
+  --default-300: #52525b;
+  --default-400: #71717a;
+  --default-500: #a1a1aa;
+  --default-600: #d4d4d8;
+  --default-700: #e4e4e7;
+  --default-800: #f4f4f5;
+  --default-900: #fafafa;
+
+  --background: #000000;
+  --foreground: #ecedee;
+  --surface: #202023;
+  --overlay: #202023;
+  --separator: rgb(255 255 255 / 0.15);
+  --default: var(--default-200);
+  --default-foreground: #ffffff;
+  --accent: var(--primary);
+  --accent-foreground: #000000;
+  --field-background: var(--default-100);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--default-500);
+  --field-shadow: 0 0 0 0 transparent;
+  --surface-shadow:
+    0 0 15px 0 rgb(0 0 0 / 0.06), 0 2px 30px 0 rgb(0 0 0 / 0.22),
+    0 0 1px 0 rgb(255 255 255 / 0.15);
+}
+
+/* Component geometry the site was designed around. Utility classes still override these. */
+@layer components {
+  .card {
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
+    border-radius: var(--radius-large);
+    color: var(--foreground);
+  }
+
+  .card__header {
+    z-index: 10;
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0.75rem;
+  }
+
+  .card__content {
+    position: relative;
+    flex: 1 1 auto;
+    gap: 0;
+    width: 100%;
+    padding: 0.75rem;
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+
+  .card__footer {
+    width: 100%;
+    padding: 0.75rem;
+    overflow: hidden;
+  }
+
+  .link {
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    color: var(--primary);
+    font-size: 1rem;
+    font-weight: 400;
+    transition: opacity 100ms var(--ease-smooth);
+  }
+
+  .link:hover,
+  .link:active {
+    opacity: 0.8;
+    text-decoration-line: none;
+  }
+
+  .link-sm {
+    font-size: 0.875rem;
+  }
+
+  .link-lg {
+    font-size: 1.125rem;
+  }
+
+  .accordion__trigger {
+    padding: 1rem 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 400;
+  }
+
+  .accordion__body-inner {
+    padding: 0 0.5rem 1rem;
+    color: var(--foreground);
+    font-weight: 400;
+  }
+
+  .accordion__indicator {
+    rotate: 90deg;
+  }
+
+  .accordion__indicator[data-expanded="true"] {
+    rotate: 0deg;
+  }
+
+  .table-root--primary {
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: var(--radius-large);
+    background-color: var(--surface);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .table__header {
+    border-bottom-width: 0;
+    background-color: transparent;
+  }
+
+  .table__column {
+    height: 2.5rem;
+    padding: 0 0.75rem;
+    background-color: var(--default-100);
+    color: var(--default-500);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .table__column::after {
+    content: none;
+  }
+
+  .table__column:first-child {
+    border-start-start-radius: 0.5rem;
+    border-end-start-radius: 0.5rem;
+  }
+
+  .table__column:last-child {
+    border-start-end-radius: 0.5rem;
+    border-end-end-radius: 0.5rem;
+  }
+
+  .table__header::after {
+    content: "";
+    display: block;
+    height: 0.3125rem;
+  }
+
+  .table__cell {
+    padding: 0.25rem 0.75rem;
+    border-bottom-width: 0;
+    background-color: transparent;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  .table__row:hover .table__cell {
+    background-color: transparent;
+  }
+
+  .table__body .table__row:nth-child(even) .table__cell {
+    background-color: var(--default-100);
+  }
+
+  .table__body .table__row .table__cell:first-child {
+    border-radius: 0.5rem 0 0 0.5rem;
+  }
+
+  .table__body .table__row .table__cell:last-child {
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+
+  .table__footer {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .pagination__content {
+    gap: 0;
+    border-radius: 0.75rem;
+    background-color: var(--default-100);
+  }
+
+  .pagination__link {
+    border-radius: 0.75rem;
+  }
+
+  .pagination__link[data-active="true"] {
+    --pagination-link-bg: var(--primary);
+    --pagination-link-bg-hover: var(--primary);
+    --pagination-link-bg-pressed: var(--primary);
+    --pagination-link-fg: #000000;
+    box-shadow: 0 4px 14px 0 color-mix(in oklab, var(--primary) 40%, transparent);
+  }
+}

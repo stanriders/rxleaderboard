@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 
-import { Spacer } from "@nextui-org/spacer";
-import { Card, CardBody, CardHeader } from "@nextui-org/card";
-import { Image } from "@nextui-org/image";
-import { Link } from "@nextui-org/link";
+import { Card } from "@heroui/react";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 
@@ -11,16 +8,19 @@ import { BeatmapPageTable } from "./table";
 
 import { ApiBase } from "@/api/address";
 import { BeatmapModel, ScoreModel } from "@/api/types";
+import { Link } from "@/components/link";
+import { Spacer } from "@/components/spacer";
 
 type Props = {
-  params: { id: number };
+  params: Promise<{ id: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const beatmap: BeatmapModel = await fetch(
-    `${ApiBase}/beatmaps/${params.id}`,
-    { headers: Object.fromEntries(headers()) },
-  )
+  const { id } = await params;
+  const beatmap: BeatmapModel = await fetch(`${ApiBase}/beatmaps/${id}`, {
+    next: { revalidate: 15 },
+    headers: Object.fromEntries(await headers()),
+  })
     .then((result) => result.json())
     .catch((error) => console.log("Beatmap metadata fetch error: " + error));
 
@@ -32,28 +32,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BeatmapPage({ params }: Props) {
-  const beatmap: BeatmapModel = await fetch(
-    `${ApiBase}/beatmaps/${params.id}`,
-    { next: { revalidate: 3600 }, headers: Object.fromEntries(headers()) },
-  )
+  const { id } = await params;
+  const requestHeaders = Object.fromEntries(await headers());
+  const beatmap: BeatmapModel = await fetch(`${ApiBase}/beatmaps/${id}`, {
+    next: { revalidate: 3600 },
+    headers: requestHeaders,
+  })
     .then((result) => result.json())
     .catch((error) => console.log("Beatmap info fetch error: " + error));
 
   if (!beatmap) return notFound();
 
-  const scores: ScoreModel[] = await fetch(
-    `${ApiBase}/beatmaps/${params.id}/scores`,
-    { headers: Object.fromEntries(headers()) },
-  )
+  const scores: ScoreModel[] = await fetch(`${ApiBase}/beatmaps/${id}/scores`, {
+    next: { revalidate: 15 },
+    headers: requestHeaders,
+  })
     .then((result) => result.json())
     .catch((error) => console.log("Beatmap scores fetch error: " + error));
 
   return (
     <>
       <Card>
-        <CardHeader className="absolute z-10 top-1 flex-row !items-start md:h-48 h-32">
+        <Card.Header className="absolute top-1 items-start! md:h-48 h-32">
           <Card className="max-h-40 min-w-24 mr-4">
-            <CardBody>
+            <Card.Content>
               <Link
                 isExternal
                 className="text-primary-500 text-md md:text-xl text-ellipsis"
@@ -64,24 +66,24 @@ export default async function BeatmapPage({ params }: Props) {
               <p className="text-primary-300 text-sm">
                 {beatmap.difficultyName}
               </p>
-            </CardBody>
+            </Card.Content>
           </Card>
-          <div className="flex-grow" />
+          <div className="grow" />
           <Card className="min-w-20 justify-right">
-            <CardBody>
+            <Card.Content>
               <p className="text-primary-300 text-center text-xs md:text-md">
                 {beatmap.status}
               </p>
-            </CardBody>
+            </Card.Content>
           </Card>
-        </CardHeader>
-        <Image
-          removeWrapper
-          alt="Background"
-          className="z-0 w-full md:h-48 h-32 object-cover"
-          src={`https://assets.ppy.sh/beatmaps/${beatmap.beatmapSetId}/covers/cover@2x.jpg`}
+        </Card.Header>
+        <div
+          className="z-0 w-full md:h-48 h-32 bg-cover bg-center rounded-large"
+          style={{
+            backgroundImage: `url(https://assets.ppy.sh/beatmaps/${beatmap.beatmapSetId}/covers/cover@2x.jpg)`,
+          }}
         />
-        <CardBody className="flex flex-row">
+        <Card.Content className="flex flex-row">
           <div className="flex flex-auto flex-col basis-1/2">
             <p className="text-default-400 text-xs">
               Circe Size: {beatmap.circleSize}
@@ -108,7 +110,7 @@ export default async function BeatmapPage({ params }: Props) {
               )}
             </p>
           </div>
-        </CardBody>
+        </Card.Content>
       </Card>
       <Spacer y={8} />
       <BeatmapPageTable scores={scores} />

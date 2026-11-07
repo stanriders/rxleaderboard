@@ -12,8 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function FaqPage() {
+  const requestHeaders = Object.fromEntries(await headers());
   const modsRequest = await fetch(`${ApiBase}/allowed-mods`, {
-    headers: Object.fromEntries(headers()),
+    next: { revalidate: 15 },
+    headers: requestHeaders,
   }).catch((error) => console.log(`Allowed mods fetch failed, ${error}`));
 
   let modsResponse: AllowedModsResponse | undefined;
@@ -23,7 +25,8 @@ export default async function FaqPage() {
   }
 
   const ppVersionRequest = await fetch(`${ApiBase}/pp-version`, {
-    headers: Object.fromEntries(headers()),
+    next: { revalidate: 15 },
+    headers: requestHeaders,
   }).catch((error) => console.log(`Pp version fetch failed, ${error}`));
 
   let ppVersionResponse: string | undefined;

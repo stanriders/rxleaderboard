@@ -1,29 +1,22 @@
-import { Image } from "@nextui-org/image";
 import { FC } from "react";
 
 type Props = { country: string | null; width: number };
 
 export const Flag: FC<Props> = (props) => {
-  function flagUrl(code: string | null) {
-    if (!!code) {
-      var flagName = code
-        .split("")
-        .map((c) => (c.charCodeAt(0) + 127397).toString(16))
-        .join("-");
+  if (!props.country) return null;
 
-      return `https://osu.ppy.sh/assets/images/flags/${flagName}.svg`;
-    }
-
-    return "";
-  }
+  const flagName = props.country
+    .split("")
+    .map((c) => (c.charCodeAt(0) + 127397).toString(16))
+    .join("-");
 
   return (
-    <Image
-      className="mr-1 min-w-3"
-      fallbackSrc={flagUrl(props.country)}
-      radius="none"
-      src={flagUrl(props.country)}
-      width={props.width}
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      alt={props.country}
+      className="min-w-3"
+      src={`https://osu.ppy.sh/assets/images/flags/${flagName}.svg`}
+      style={{ width: props.width }}
     />
   );
 };

@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 
 export default async function LeaderboardPage() {
   const request = await fetch(`${ApiBase}/countries`, {
-    headers: Object.fromEntries(headers()),
+    next: { revalidate: 15 },
+    headers: Object.fromEntries(await headers()),
   }).catch((error) => console.log(`Countries fetch failed, ${error}`));
 
   let response: string[] | undefined;

@@ -1,8 +1,8 @@
 import { FC } from "react";
-import { Link } from "@nextui-org/link";
 
 import { UserModel } from "@/api/types";
 import { Flag } from "@/components/flag";
+import { Link } from "@/components/link";
 
 type Props = { user: UserModel };
 

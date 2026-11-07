@@ -1,7 +1,7 @@
-import { Spacer } from "@nextui-org/spacer";
 import { FC } from "react";
 
 import { Score } from "@/components/score";
+import { Spacer } from "@/components/spacer";
 import { RecentScoresResponse } from "@/api/types";
 
 type Props = { response: RecentScoresResponse | null | undefined };
@@ -21,9 +21,7 @@ export const RecentScoreTable: FC<Props> = (props) => {
       <div className="flex flex-col gap-2">
         {scores.length > 0 ? (
           scores.map((row) => (
-            <>
-              <Score key={row.id} score={row} showPlayer={true} />
-            </>
+            <Score key={row.id} score={row} showPlayer={true} />
           ))
         ) : (
           <>No scores!</>

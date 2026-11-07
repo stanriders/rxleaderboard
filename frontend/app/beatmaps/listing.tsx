@@ -1,15 +1,14 @@
 "use client";
-import { Pagination } from "@nextui-org/pagination";
-import { Input } from "@nextui-org/input";
-import { Spacer } from "@nextui-org/spacer";
+import { Input, Spinner } from "@heroui/react";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { CircularProgress } from "@nextui-org/react";
 
 import { BeatmapCard } from "./beatmap-card";
 
 import { ApiBaseClientside } from "@/api/address";
 import { BeatmapsResponse, ListingBeatmap } from "@/api/types";
+import { Pagination } from "@/components/pagination";
+import { Spacer } from "@/components/spacer";
 
 const fetcher = (url: any) =>
   fetch(url)
@@ -52,19 +51,13 @@ export default function BeatmapListing() {
     <>
       <div className="w-full flex justify-end">
         <Input
-          classNames={{
-            base: "md:mx-4 max-w-52 justify-end h-12",
-            mainWrapper: "h-full",
-            input: "text-small",
-            inputWrapper:
-              "h-full font-normal text-default-500 bg-default-400/20 dark:bg-default-500/20",
-          }}
-          isDisabled={!data}
+          aria-label="Search beatmap"
+          className="md:mx-4 w-full max-w-52 h-12 px-2 rounded-lg text-sm font-normal text-default-500 bg-default-400/20 dark:bg-default-500/20"
+          disabled={!data}
           placeholder="Search beatmap..."
-          size="sm"
           type="search"
           value={search}
-          onValueChange={setSearch}
+          onChange={(e) => setSearch(e.target.value)}
         />
       </div>
       {data ? (
@@ -81,17 +74,13 @@ export default function BeatmapListing() {
         <>
           <Spacer y={16} />
           <div className="flex justify-center">
-            <CircularProgress aria-label="Loading..." color="primary" />
+            <Spinner aria-label="Loading..." color="accent" size="xl" />
           </div>
           <Spacer y={16} />
         </>
       )}
       <div className="flex w-full justify-center">
         <Pagination
-          isCompact
-          showControls
-          showShadow
-          color="primary"
           isDisabled={!data}
           page={page}
           total={totalPages}

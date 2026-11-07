@@ -1,13 +1,13 @@
 /* eslint-disable react/no-unknown-property */
 import "@/styles/globals.css";
 import { Metadata, Viewport } from "next";
-import { Link } from "@nextui-org/link";
 import clsx from "clsx";
 
 import { Providers } from "./providers";
 
 import { siteConfig } from "@/config/site";
 import { fontSans } from "@/config/fonts";
+import { Link } from "@/components/link";
 import { Navbar } from "@/components/navbar";
 
 export const metadata: Metadata = {
@@ -77,7 +77,6 @@ export const metadata: Metadata = {
   },
 };
 
-// all fetch request should be cached for 1 minute unless specified otherwise
 export const revalidate = 15;
 
 export const viewport: Viewport = {
@@ -97,14 +96,14 @@ export default function RootLayout({
       <head />
       <body
         className={clsx(
-          "min-h-screen bg-background font-sans antialiased",
+          "min-h-screen bg-background font-sans text-foreground antialiased",
           fontSans.variable,
         )}
       >
         <Providers themeProps={{ attribute: "class", defaultTheme: "dark" }}>
           <div className="relative flex flex-col h-screen">
             <Navbar />
-            <main className="container mx-auto max-w-7xl pt-2 px-1 md:px-6 flex-grow">
+            <main className="container mx-auto max-w-7xl pt-2 px-1 md:px-6 grow">
               <section className="flex flex-col items-center justify-center gap-4 py-2">
                 <div className="inline-block w-full text-center justify-center">
                   {children}

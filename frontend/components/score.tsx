@@ -1,12 +1,11 @@
-import { Card, CardHeader, CardBody, CardFooter } from "@nextui-org/card";
+import { Card, Spinner } from "@heroui/react";
 import { FC } from "react";
-import { Link } from "@nextui-org/link";
 import { formatDistance } from "date-fns";
-import { Spacer } from "@nextui-org/spacer";
-import { Tooltip } from "@nextui-org/tooltip";
-import { CircularProgress } from "@nextui-org/progress";
 
+import { Link } from "./link";
 import { Mod } from "./mod";
+import { Spacer } from "./spacer";
+import { Tooltip } from "./tooltip";
 import { User } from "./user";
 
 import { BeatmapModel, ScoreModel } from "@/api/types";
@@ -28,7 +27,7 @@ export const Score: FC<Props> = (props) => {
       : "opacity-30 hover:opacity-70";
 
   let pp = (
-    <Tooltip content={score.pp?.toFixed(2)} delay={300} showArrow={true}>
+    <Tooltip content={score.pp?.toFixed(2)} delay={300}>
       <span>{score.pp?.toFixed(0)} pp</span>
     </Tooltip>
   );
@@ -36,9 +35,9 @@ export const Score: FC<Props> = (props) => {
   if (score.pp == null) {
     if (isCalculating) {
       pp = (
-        <Tooltip content="Score is being calculated" showArrow={true}>
+        <Tooltip content="Score is being calculated">
           <div className="flex justify-center">
-            <CircularProgress aria-label="Calculating..." color="primary" />
+            <Spinner aria-label="Calculating..." color="accent" size="xl" />
           </div>
         </Tooltip>
       );
@@ -51,21 +50,19 @@ export const Score: FC<Props> = (props) => {
     return (
       <Card
         key={score.id}
-        fullWidth
-        className="min-w-72 bg-default-100 dark:bg-default-50 group"
-        shadow="sm"
+        className="w-full min-w-72 bg-default-100 dark:bg-default-50 group"
       >
         {props.showPlayer ? (
           <>
-            <CardHeader className="pl-5 pt-1 pb-1">
+            <Card.Header className="pl-5 pt-1 pb-1">
               {score.user ? <User user={score.user} /> : "???"}
-            </CardHeader>
+            </Card.Header>
           </>
         ) : (
           <></>
         )}
 
-        <CardBody className={`p-2 ${opacity} bg-content1 rounded-large`}>
+        <Card.Content className={`p-2 ${opacity} bg-content1 rounded-large`}>
           <div className="flex gap-2 items-center justify-center">
             <div className="block flex-none text-center w-10">
               <Link
@@ -97,10 +94,7 @@ export const Score: FC<Props> = (props) => {
                   </span>
                 </Link>
               </div>
-              <Tooltip
-                showArrow
-                content={new Date(score.date).toLocaleString()}
-              >
+              <Tooltip content={new Date(score.date).toLocaleString()}>
                 <div className="hidden md:block w-fit truncate text-default-400 text-xs">
                   {formatDistance(new Date(score.date), new Date(), {
                     addSuffix: true,
@@ -118,12 +112,12 @@ export const Score: FC<Props> = (props) => {
               {pp}
             </div>
           </div>
-        </CardBody>
-        <CardFooter
+        </Card.Content>
+        <Card.Footer
           className={`md:hidden flex gap-2 items-center justify-center ${opacity}`}
         >
           <div className="flex-none text-center w-10">
-            <Tooltip showArrow content={new Date(score.date).toLocaleString()}>
+            <Tooltip content={new Date(score.date).toLocaleString()}>
               <div className="w-fit truncate text-default-400 text-xs">
                 {formatDistance(new Date(score.date), new Date(), {
                   addSuffix: true,
@@ -140,7 +134,7 @@ export const Score: FC<Props> = (props) => {
           <div className="flex-none text-primary-300 items-center text-center w-20 text-sm font-semibold">
             {pp}
           </div>
-        </CardFooter>
+        </Card.Footer>
       </Card>
     );
   }
@@ -148,21 +142,19 @@ export const Score: FC<Props> = (props) => {
   return (
     <Card
       key={score.id}
-      fullWidth
-      className="min-w-72 bg-default-100 dark:bg-default-50 group"
-      shadow="sm"
+      className="w-full min-w-72 bg-default-100 dark:bg-default-50 group"
     >
       {props.showPlayer ? (
         <>
-          <CardHeader className="pl-5 pt-1 pb-1">
+          <Card.Header className="pl-5 pt-1 pb-1">
             {score.user ? <User user={score.user} /> : "???"}
-          </CardHeader>
+          </Card.Header>
         </>
       ) : (
         <></>
       )}
 
-      <CardBody className={`p-2 ${opacity} bg-content1 rounded-large`}>
+      <Card.Content className={`p-2 ${opacity} bg-content1 rounded-large`}>
         <div className="flex gap-2 items-center justify-center">
           <div className="hidden md:block flex-none text-center w-10">
             <Link
@@ -198,7 +190,7 @@ export const Score: FC<Props> = (props) => {
               {score.totalScore} · {score.combo}x ( {score.count300} /{" "}
               {score.count100} / {score.count50} / {score.countMiss} )
             </div>
-            <Tooltip showArrow content={new Date(score.date).toLocaleString()}>
+            <Tooltip content={new Date(score.date).toLocaleString()}>
               <div className="w-fit truncate text-default-400 text-xs">
                 {formatDistance(new Date(score.date), new Date(), {
                   addSuffix: true,
@@ -217,8 +209,8 @@ export const Score: FC<Props> = (props) => {
             {pp}
           </div>
         </div>
-      </CardBody>
-      <CardFooter
+      </Card.Content>
+      <Card.Footer
         className={`md:hidden flex gap-2 items-center justify-center ${opacity}`}
       >
         <div className="flex-none text-center w-10">
@@ -239,7 +231,7 @@ export const Score: FC<Props> = (props) => {
         <div className="flex-none text-primary-300 items-center text-center w-20 text-lg font-semibold">
           {pp}
         </div>
-      </CardFooter>
+      </Card.Footer>
     </Card>
   );
 };

@@ -1,38 +1,45 @@
 "use client";
-import { Accordion, AccordionItem } from "@nextui-org/accordion";
-import { Link } from "@nextui-org/link";
-import { Card, CardBody } from "@nextui-org/react";
-import { FC } from "react";
+import { Accordion, Card } from "@heroui/react";
+import { FC, ReactNode } from "react";
 
 import { AllowedModsResponse } from "@/api/types";
+import { Link } from "@/components/link";
 
 type Props = {
   modsResponse: AllowedModsResponse | undefined;
   ppVersionResponse: string | undefined;
 };
 
+type ItemProps = { children: ReactNode; id: string; title: string };
+
+const FaqItem: FC<ItemProps> = ({ children, id, title }) => (
+  <Accordion.Item id={id}>
+    <Accordion.Heading>
+      <Accordion.Trigger>
+        {title}
+        <Accordion.Indicator />
+      </Accordion.Trigger>
+    </Accordion.Heading>
+    <Accordion.Panel>
+      <Accordion.Body>{children}</Accordion.Body>
+    </Accordion.Panel>
+  </Accordion.Item>
+);
+
 // this stupid thing exists because of the nextui bug that makes accordions not work in ssr
 export const FAQ: FC<Props> = (props) => {
   return (
     <>
       <Card>
-        <CardBody>
+        <Card.Content>
           <Accordion>
-            <AccordionItem
-              key="1"
-              aria-label="Adding scores"
-              title="How can I submit a score?"
-            >
+            <FaqItem id="1" title="How can I submit a score?">
               <span className="text-sm">
                 All RX scores should submit automatically, with a maximum delay
                 of ~2 minutes.
               </span>
-            </AccordionItem>
-            <AccordionItem
-              key="2"
-              aria-label="Adding scores"
-              title="How did my score not submit?"
-            >
+            </FaqItem>
+            <FaqItem id="2" title="How did my score not submit?">
               <span className="text-sm">
                 Not every mod and/or mod setting combination is allowed.
                 <br />
@@ -52,12 +59,8 @@ export const FAQ: FC<Props> = (props) => {
                   <></>
                 )}
               </span>
-            </AccordionItem>
-            <AccordionItem
-              key="3"
-              aria-label="PP"
-              title="Where are those pp values coming from?"
-            >
+            </FaqItem>
+            <FaqItem id="3" title="Where are those pp values coming from?">
               <span className="text-sm">
                 Website uses{" "}
                 <Link
@@ -81,12 +84,8 @@ export const FAQ: FC<Props> = (props) => {
                   <></>
                 )}
               </span>
-            </AccordionItem>
-            <AccordionItem
-              key="4"
-              aria-label="Other questions"
-              title="I have some other question!"
-            >
+            </FaqItem>
+            <FaqItem id="4" title="I have some other question!">
               <span className="text-sm">
                 Join the{" "}
                 <Link isExternal href="https://discord.gg/p5zqFpBUc2" size="sm">
@@ -94,9 +93,9 @@ export const FAQ: FC<Props> = (props) => {
                 </Link>{" "}
                 and ask it in the #questions channel
               </span>
-            </AccordionItem>
+            </FaqItem>
           </Accordion>
-        </CardBody>
+        </Card.Content>
       </Card>
     </>
   );
