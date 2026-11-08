@@ -287,4 +287,22 @@
     --pagination-link-fg: #000000;
     box-shadow: 0 4px 14px 0 color-mix(in oklab, var(--primary) 40%, transparent);
   }
+
+  /* fit all nine controls on narrow phones, where the table clips anything wider */
+  @media (width < 25rem) {
+    .pagination__link,
+    .pagination__link--nav,
+    .pagination__ellipsis {
+      width: 1.875rem;
+      padding-inline: 0;
+      font-size: 0.75rem;
+    }
+  }
+}
+
+/* lock page scroll behind the open mobile menu, which is only displayed below the md breakpoint */
+@media (width < 48rem) {
+  body:has(#navbar-menu) {
+    overflow: hidden;
+  }
 }

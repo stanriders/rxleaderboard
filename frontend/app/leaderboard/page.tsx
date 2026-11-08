@@ -18,7 +18,7 @@ export default async function LeaderboardPage() {
 
   let response: string[] | undefined;
 
-  if (request) {
+  if (request?.ok) {
     response = await request.json();
   }
 

@@ -10,6 +10,7 @@ import { ScoresContainer } from "./scores";
 import { PlaycountChart } from "@/components/playcount-chart";
 import { siteConfig } from "@/config/site";
 import { ApiBase } from "@/api/address";
+import { readJson } from "@/api/response";
 import { Flag } from "@/components/flag";
 import { Link } from "@/components/link";
 import { Spacer } from "@/components/spacer";
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     next: { revalidate: 15 },
     headers: Object.fromEntries(await headers()),
   })
-    .then((result) => result.json())
+    .then(readJson)
     .catch((error) => console.log("User metadata fetch error: " + error));
 
   if (!player) return {};
@@ -49,23 +50,29 @@ export default async function UserPage({ params }: Props) {
     next: { revalidate: 15 },
     headers: requestHeaders,
   })
-    .then((result) => result.json())
+    .then(readJson)
     .catch((error) => console.log("User info fetch error: " + error));
 
   if (!player) return notFound();
 
-  const scores: ScoreModel[] = await fetch(`${ApiBase}/players/${id}/scores`, {
-    next: { revalidate: 15 },
-    headers: requestHeaders,
-  })
-    .then((result) => result.json())
+  const scores: ScoreModel[] | undefined = await fetch(
+    `${ApiBase}/players/${id}/scores`,
+    {
+      next: { revalidate: 15 },
+      headers: requestHeaders,
+    },
+  )
+    .then(readJson)
     .catch((error) => console.log("User scores fetch error: " + error));
 
-  const recentScores = await fetch(`${ApiBase}/players/${id}/scores/recent`, {
-    next: { revalidate: 15 },
-    headers: requestHeaders,
-  })
-    .then((result) => result.json())
+  const recentScores: ScoreModel[] | undefined = await fetch(
+    `${ApiBase}/players/${id}/scores/recent`,
+    {
+      next: { revalidate: 15 },
+      headers: requestHeaders,
+    },
+  )
+    .then(readJson)
     .catch((error) => console.log("User recent scores fetch error: " + error));
 
   return (
@@ -150,7 +157,7 @@ export default async function UserPage({ params }: Props) {
           <PlaycountChart playcountsPerMonth={player.playcountsPerMonth} />
         </Card.Content>
         <Card.Content>
-          {recentScores.map((row: ScoreModel) => {
+          {recentScores?.map((row: ScoreModel) => {
             row.user = player;
 
             return (

@@ -20,7 +20,7 @@ export default async function FaqPage() {
 
   let modsResponse: AllowedModsResponse | undefined;
 
-  if (modsRequest) {
+  if (modsRequest?.ok) {
     modsResponse = await modsRequest.json();
   }
 
@@ -31,7 +31,7 @@ export default async function FaqPage() {
 
   let ppVersionResponse: string | undefined;
 
-  if (ppVersionRequest) {
+  if (ppVersionRequest?.ok) {
     ppVersionResponse = await ppVersionRequest.json();
   }
 

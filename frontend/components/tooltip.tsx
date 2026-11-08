@@ -9,7 +9,10 @@ type Props = {
 
 export const Tooltip: FC<Props> = ({ children, content, delay = 0 }) => (
   <HeroTooltip closeDelay={500} delay={delay}>
-    <HeroTooltip.Trigger className="w-fit">{children}</HeroTooltip.Trigger>
+    {/* triggers wrap plain text here, so they shouldn't act as buttons or tab stops */}
+    <HeroTooltip.Trigger className="w-fit" role="none" tabIndex={-1}>
+      {children}
+    </HeroTooltip.Trigger>
     <HeroTooltip.Content showArrow>
       <HeroTooltip.Arrow />
       {content}

@@ -14,7 +14,7 @@ export default async function Stats() {
 
   let response: StatsResponse | null | undefined;
 
-  if (request) {
+  if (request?.ok) {
     response = await request.json();
   }
 

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NextLink from "next/link";
 import Image from "next/image";
 import clsx from "clsx";
@@ -16,7 +16,27 @@ const navLinkClass = (isActive: boolean) =>
 
 export const Navbar = () => {
   const pathname = usePathname();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // the menu belongs to the page it was opened on, so any route change closes it
+  const [menuOpenedOn, setMenuOpenedOn] = useState<string | null>(null);
+  const isMenuOpen = menuOpenedOn === pathname;
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const closeMenu = () => setMenuOpenedOn(null);
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    // back/forward can stay on the same path by only changing the search params
+    window.addEventListener("popstate", closeMenu);
+
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("popstate", closeMenu);
+    };
+  }, [isMenuOpen]);
 
   return (
     <>
@@ -29,7 +49,7 @@ export const Navbar = () => {
               aria-label={isMenuOpen ? "Close menu" : "Open menu"}
               className="relative h-6 w-6 cursor-pointer md:hidden"
               type="button"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              onClick={() => setMenuOpenedOn(isMenuOpen ? null : pathname)}
             >
               <span
                 className={clsx(
@@ -49,6 +69,7 @@ export const Navbar = () => {
               <NextLink
                 className="ml-3 flex items-center justify-center gap-3"
                 href="/"
+                onClick={() => setMenuOpenedOn(null)}
               >
                 <Image
                   alt="Relaxation Vault"
@@ -97,7 +118,7 @@ export const Navbar = () => {
               <NextLink
                 className={navLinkClass(pathname === item.href)}
                 href={item.href}
-                onClick={() => setIsMenuOpen(false)}
+                onClick={() => setMenuOpenedOn(null)}
               >
                 {item.label}
               </NextLink>

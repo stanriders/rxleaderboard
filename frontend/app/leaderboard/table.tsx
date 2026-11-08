@@ -2,10 +2,11 @@
 import { Input, ListBox, Select, Skeleton, Table } from "@heroui/react";
 import { FC, useEffect, useState } from "react";
 import useSWR from "swr";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import { Flag } from "@/components/flag";
 import { ApiBaseClientside } from "@/api/address";
+import { readJson } from "@/api/response";
 import { Pagination } from "@/components/pagination";
 import { Spacer } from "@/components/spacer";
 import { User } from "@/components/user";
@@ -13,60 +14,73 @@ import { UserModel } from "@/api/types";
 
 const fetcher = (url: any) =>
   fetch(url)
-    .then((r) => r.json())
+    .then(readJson)
     .catch((error) => console.log("Leaderboard fetch error: " + error));
+
+// the native history api keeps useSearchParams in sync without a server round trip
+const setUrlParams = (
+  changes: Record<string, string>,
+  method: "pushState" | "replaceState" = "pushState",
+) => {
+  const params = new URLSearchParams(window.location.search);
+
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  }
+
+  window.history[method](null, "", `?${params.toString()}`);
+};
 
 type Props = { countries: string[] | undefined };
 
 export const LeaderboardTable: FC<Props> = (props) => {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [page, setPage] = useState(
-    Math.max(1, Number(searchParams.get("page")) || 1),
-  );
+  // the url is the source of truth, so links and back/forward navigation update the table
+  const page = Math.max(1, Math.floor(Number(searchParams.get("page"))) || 1);
+  const country = searchParams.get("country") ?? "";
+  const urlSearch = searchParams.get("search") ?? "";
+
   const [totalPages, setTotalPages] = useState(1);
-  const [search, setSearch] = useState(searchParams.get("search") ?? "");
-  const [country, setCountry] = useState(searchParams.get("country") ?? "");
-  const [debouncedSearch, setDebouncedSearch] = useState(
-    searchParams.get("search") ?? "",
-  );
+  const [search, setSearch] = useState(urlSearch);
+  const [syncedSearch, setSyncedSearch] = useState(urlSearch);
+  const [writtenSearch, setWrittenSearch] = useState(urlSearch);
+
+  // only follow url changes that didn't come from the debounce below, to not overwrite newer typing
+  if (urlSearch !== syncedSearch) {
+    setSyncedSearch(urlSearch);
+
+    if (urlSearch !== writtenSearch) {
+      setSearch(urlSearch);
+      setWrittenSearch(urlSearch);
+    }
+  }
 
   const countries = ["—"].concat(props.countries ? props.countries : []);
 
   useEffect(() => {
-    if (search == debouncedSearch) return;
+    if (search == urlSearch) return;
 
     const timeoutId = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
+      setWrittenSearch(search);
+      setUrlParams({ search, page: "1" }, "replaceState");
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [search, 500]);
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-
-    if (search) params.set("search", search);
-
-    if (page) params.set("page", page.toString());
-
-    if (country) params.set("country", country);
-
-    router.push(pathname + "?" + params.toString());
-  }, [page, search, country]);
+  }, [search, urlSearch]);
 
   const handleCountrySelectionChange = (key: unknown) => {
-    setCountry(key == null || key == "—" ? "" : String(key));
-    setPage(1);
+    setUrlParams({
+      country: key == null || key == "—" ? "" : String(key),
+      page: "1",
+    });
   };
 
   let address = `${ApiBaseClientside}/players?page=${page}`;
 
-  if (debouncedSearch != "") {
-    address += `&search=${debouncedSearch}`;
+  if (urlSearch != "") {
+    address += `&search=${encodeURIComponent(urlSearch)}`;
   }
   if (country != "" && country != "—") {
     address += `&countryCode=${country}`;
@@ -193,7 +207,7 @@ export const LeaderboardTable: FC<Props> = (props) => {
             isDisabled={!data}
             page={page}
             total={totalPages}
-            onChange={setPage}
+            onChange={(value) => setUrlParams({ page: String(value) })}
           />
         </Table.Footer>
       </Table>

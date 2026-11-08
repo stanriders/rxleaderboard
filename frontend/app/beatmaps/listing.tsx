@@ -6,13 +6,14 @@ import useSWR from "swr";
 import { BeatmapCard } from "./beatmap-card";
 
 import { ApiBaseClientside } from "@/api/address";
+import { readJson } from "@/api/response";
 import { BeatmapsResponse, ListingBeatmap } from "@/api/types";
 import { Pagination } from "@/components/pagination";
 import { Spacer } from "@/components/spacer";
 
 const fetcher = (url: any) =>
   fetch(url)
-    .then((r) => r.json())
+    .then(readJson)
     .catch((error) => console.log("Beatmap listing fetch error: " + error));
 
 export default function BeatmapListing() {
@@ -26,6 +27,7 @@ export default function BeatmapListing() {
 
     const timeoutId = setTimeout(() => {
       setDebouncedSearch(search);
+      setPage(1);
     }, 500);
 
     return () => clearTimeout(timeoutId);
@@ -34,7 +36,7 @@ export default function BeatmapListing() {
   let address = `${ApiBaseClientside}/beatmaps?page=${page}`;
 
   if (debouncedSearch != "") {
-    address += `&search=${debouncedSearch}`;
+    address += `&search=${encodeURIComponent(debouncedSearch)}`;
   }
   const { data, error } = useSWR(address, fetcher);
   const response = data as BeatmapsResponse;

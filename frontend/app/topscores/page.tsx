@@ -18,7 +18,7 @@ export default async function TopscoresPage() {
     headers: Object.fromEntries(await headers()),
   }).catch((error) => console.log(`Topscores fetch failed, ${error}`));
 
-  if (!request) return <>Error</>;
+  if (!request?.ok) return <>Error</>;
 
   const scores: ScoreModel[] = await request.json();
 

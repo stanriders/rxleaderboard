@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { BeatmapPageTable } from "./table";
 
 import { ApiBase } from "@/api/address";
+import { readJson } from "@/api/response";
 import { BeatmapModel, ScoreModel } from "@/api/types";
 import { Link } from "@/components/link";
 import { Spacer } from "@/components/spacer";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     next: { revalidate: 15 },
     headers: Object.fromEntries(await headers()),
   })
-    .then((result) => result.json())
+    .then(readJson)
     .catch((error) => console.log("Beatmap metadata fetch error: " + error));
 
   if (!beatmap) return {};
@@ -38,16 +39,19 @@ export default async function BeatmapPage({ params }: Props) {
     next: { revalidate: 3600 },
     headers: requestHeaders,
   })
-    .then((result) => result.json())
+    .then(readJson)
     .catch((error) => console.log("Beatmap info fetch error: " + error));
 
   if (!beatmap) return notFound();
 
-  const scores: ScoreModel[] = await fetch(`${ApiBase}/beatmaps/${id}/scores`, {
-    next: { revalidate: 15 },
-    headers: requestHeaders,
-  })
-    .then((result) => result.json())
+  const scores: ScoreModel[] | undefined = await fetch(
+    `${ApiBase}/beatmaps/${id}/scores`,
+    {
+      next: { revalidate: 15 },
+      headers: requestHeaders,
+    },
+  )
+    .then(readJson)
     .catch((error) => console.log("Beatmap scores fetch error: " + error));
 
   return (
@@ -113,7 +117,7 @@ export default async function BeatmapPage({ params }: Props) {
         </Card.Content>
       </Card>
       <Spacer y={8} />
-      <BeatmapPageTable scores={scores} />
+      <BeatmapPageTable scores={scores ?? []} />
     </>
   );
 }
