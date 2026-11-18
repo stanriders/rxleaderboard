@@ -154,39 +154,42 @@ public class ApiController : ControllerBase
             var counts = new List<PlaycountPerMonth>();
 
             var currentCount = 0;
-            for (var i = 0; i <= Utils.MonthDifference(countsPerMonth[0].Month, DateTime.Today); i++)
+            if (countsPerMonth.Length > 0)
             {
-                if (currentCount <= 0)
+                for (var i = 0; i < Utils.MonthDifference(countsPerMonth[0].Month, DateTime.Today) + 1; i++)
                 {
-                    counts.Add(new PlaycountPerMonth
-                        { Date = countsPerMonth[0].Month, Playcount = countsPerMonth[0].Count });
-                    currentCount++;
-
-                    continue;
-                }
-
-                if (currentCount >= countsPerMonth.Length)
-                {
-                    counts.Add(new PlaycountPerMonth { Date = countsPerMonth[0].Month.AddMonths(i), Playcount = 0 });
-
-                    continue;
-                }
-
-                var diff = Utils.MonthDifference(countsPerMonth[currentCount].Month,
-                    countsPerMonth[currentCount - 1].Month) - 1;
-                if (diff > 0)
-                {
-                    for (var j = 0; j < diff; j++)
+                    if (currentCount <= 0)
                     {
                         counts.Add(new PlaycountPerMonth
-                            { Date = countsPerMonth[0].Month.AddMonths(i), Playcount = 0 });
-                        i++;
-                    }
-                }
+                            { Date = countsPerMonth[0].Month, Playcount = countsPerMonth[0].Count });
+                        currentCount++;
 
-                counts.Add(new PlaycountPerMonth
-                    { Date = countsPerMonth[currentCount].Month, Playcount = countsPerMonth[currentCount].Count });
-                currentCount++;
+                        continue;
+                    }
+
+                    if (currentCount >= countsPerMonth.Length)
+                    {
+                        counts.Add(new PlaycountPerMonth { Date = countsPerMonth[0].Month.AddMonths(i), Playcount = 0 });
+
+                        continue;
+                    }
+
+                    var diff = Utils.MonthDifference(countsPerMonth[currentCount].Month,
+                        countsPerMonth[currentCount - 1].Month) - 1;
+                    if (diff > 0)
+                    {
+                        for (var j = 0; j < diff; j++)
+                        {
+                            counts.Add(new PlaycountPerMonth
+                                { Date = countsPerMonth[0].Month.AddMonths(i), Playcount = 0 });
+                            i++;
+                        }
+                    }
+
+                    counts.Add(new PlaycountPerMonth
+                        { Date = countsPerMonth[currentCount].Month, Playcount = countsPerMonth[currentCount].Count });
+                    currentCount++;
+                }
             }
 
             // todo: make sure this isn't too slow
