@@ -292,7 +292,7 @@ public class ApiController : ControllerBase
     {
         const int take = 30;
 
-        var query = _databaseContext.Beatmaps.Where(x => x.Scores.Count > 0).AsNoTracking();
+        var query = _databaseContext.Beatmaps.Where(x => x.Scores.Any()).AsNoTracking();
 
         if (!string.IsNullOrEmpty(search))
         {
@@ -353,10 +353,10 @@ public class ApiController : ControllerBase
         var fullTopHundred = await _databaseContext.Scores.AsNoTracking()
             .Where(x => x.BeatmapId == id)
             .Where(x => !x.Hidden)
-            .Include(x => x.User)
             .OrderByDescending(x => x.Pp)
             .ThenByDescending(x => x.TotalScore)
             .Take(100)
+            .Include(x => x.User)
             .ToListAsync();
 
         if (fullTopHundred.Count < 100)
@@ -371,11 +371,11 @@ public class ApiController : ControllerBase
             .Where(x => x.BeatmapId == id)
             .Where(x => x.IsBest)
             .Where(x => !x.Hidden)
-            .Include(x => x.User)
             .OrderByDescending(x => x.Pp)
             .ThenByDescending(x => x.TotalScore)
             .Skip(fullTopHundred.Count - nonBests)
             .Take(nonBests)
+            .Include(x => x.User)
             .ToListAsync();
 
         return fullTopHundred.Concat(additionalBestScores)
