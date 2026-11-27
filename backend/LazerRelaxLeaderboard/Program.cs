@@ -12,11 +12,10 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Npgsql;
 using Serilog;
 using Serilog.Settings.Configuration;
-using SerilogTracing;
 using UAParser;
 using DiscordConfig = LazerRelaxLeaderboard.Config.DiscordConfig;
 
@@ -25,10 +24,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration, new ConfigurationReaderOptions { SectionName = "Logging" })
     .ReadFrom.Services(services));
-
-using var tracer = new ActivityListenerConfiguration()
-    .Instrument.AspNetCoreRequests()
-    .TraceToSharedLogger();
 
 // Add services to the container.
 

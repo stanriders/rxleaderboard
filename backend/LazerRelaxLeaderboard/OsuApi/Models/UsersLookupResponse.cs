@@ -5,5 +5,5 @@ namespace LazerRelaxLeaderboard.OsuApi.Models;
 public class UsersLookupResponse
 {
     [JsonPropertyName("users")]
-    public List<User> Users { get; set; }
+    public List<User>? Users { get; set; }
 }

@@ -65,7 +65,7 @@ namespace LazerRelaxLeaderboard.BackgroundServices
 
                         foreach (var userId in users)
                         {
-                            var osuUser = osuUsers.Users.FirstOrDefault(x => x.Id == userId);
+                            var osuUser = osuUsers.Users?.FirstOrDefault(x => x.Id == userId);
                             if (osuUser == null)
                             {
                                 // user doesn't exist anymore
